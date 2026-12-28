@@ -14,6 +14,8 @@ struct PovConfig {
     float fov = 90.0f;         // vertical field of view of the recording camera
     float fps = 60.0f;         // recording frame rate
     float height = 1080.0f;    // recording height in pixels (16:9)
+    bool micMuted = false;     // toggled with the B button or in the menus
+    float micVolume = 100.0f;  // mic level in the recording, percent
     std::set<std::string> skipLevels;  // per-song toggle: levels the player turned recording OFF for
 };
 

@@ -2,6 +2,7 @@
 #include "config.hpp"
 #include "logging.hpp"
 #include "audiotap.hpp"
+#include "mic.hpp"
 #include "recorder.hpp"
 #include "smoothing.hpp"
 #include "stream.hpp"
@@ -41,6 +42,7 @@
 
 namespace {
 bool g_active = false;
+bool g_menu = false;  // the current recording was started from the menu
 bool g_pending = false;
 int g_setupTries = 0;
 std::string g_label;
@@ -253,7 +255,10 @@ bool TrySetup() {
     g_lastPoseT = 0.0;
 
     g_lastLive = -1e9;
-    if (g_rec) AttachTap();
+    if (g_rec) {
+        AttachTap();
+        Mic::Start(UnityEngine::AudioSettings::get_outputSampleRate());
+    }
     SetSink(g_rec.get());
     g_pending = false;
     g_elapsed = 0.0;
@@ -341,14 +346,20 @@ void CaptureFrame() {
 
 namespace Capture {
 bool Active() { return g_active; }
+bool InMenu() { return g_active && g_menu; }
 
 void AudioIn(const float* interleaved, int frames, int channels) {
     std::lock_guard<std::mutex> lk(g_sinkM);
-    if (g_sink) g_sink->PushAudio(interleaved, frames, channels);
+    if (!g_sink) return;
+    static float mic[8192];  // guarded by g_sinkM
+    bool fits = frames > 0 && frames <= 8192;
+    if (fits) Mic::Read(mic, frames, Cfg().micVolume / 100.0f);
+    g_sink->PushAudio(interleaved, frames, channels, fits ? mic : nullptr);
 }
 
-void Begin(const std::string& label, bool record, bool live) {
+void Begin(const std::string& label, bool record, bool live, bool menu) {
     if (g_active) End();
+    g_menu = menu;
     g_label = label;
     g_wantRec = record;
     g_wantLive = live;
@@ -401,6 +412,7 @@ void End() {
     g_active = false;
     g_pending = false;
     SetSink(nullptr);
+    Mic::Stop();
     Teardown();
     if (g_rec) {
         auto rec = std::move(g_rec);
