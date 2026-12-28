@@ -368,7 +368,7 @@ bool Recorder::PushFrame(const uint8_t* rgba, int64_t ptsUs) {
 }
 
 // Audio thread. Keeps the critical section short and does no allocation beyond the deque's growth.
-void Recorder::PushAudio(const float* in, int frames, int channels) {
+void Recorder::PushAudio(const float* in, int frames, int channels, const float* mic) {
     Impl& i = *d;
     if (!i.audioActive || !in || frames <= 0 || channels < 1) return;
     std::lock_guard<std::mutex> lk(i.am);
@@ -376,6 +376,7 @@ void Recorder::PushAudio(const float* in, int frames, int channels) {
     for (int f = 0; f < frames; f++) {
         float l = in[(size_t)f * channels];
         float r = channels > 1 ? in[(size_t)f * channels + 1] : l;
+        if (mic) { l += mic[f]; r += mic[f]; }
         l = std::clamp(l, -1.0f, 1.0f);
         r = std::clamp(r, -1.0f, 1.0f);
         i.apcm.push_back((int16_t)(l * 32767.0f));

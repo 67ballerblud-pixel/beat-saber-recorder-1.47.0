@@ -17,7 +17,7 @@ public:
 
     // Audio: interleaved float samples from the audio thread (any channel count, converted to
     // stereo). Thread-safe, cheap. Silently ignored if the audio encoder is not running.
-    void PushAudio(const float* interleaved, int frames, int channels);
+    void PushAudio(const float* interleaved, int frames, int channels, const float* mic = nullptr);
 
     // Flushes the encoder and finalizes the mp4. Blocking; call from a background thread.
     void Finish();

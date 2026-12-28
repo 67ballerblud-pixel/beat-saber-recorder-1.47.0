@@ -33,6 +33,8 @@ void LoadConfig() {
             else if (k == "fov") Cfg().fov = std::stof(v);
             else if (k == "fps") Cfg().fps = std::stof(v);
             else if (k == "height") Cfg().height = std::stof(v);
+            else if (k == "micMuted") Cfg().micMuted = v == "1";
+            else if (k == "micVolume") Cfg().micVolume = std::stof(v);
             else if (k == "skip" && !v.empty()) Cfg().skipLevels.insert(v);
         } catch (...) {}
     }
@@ -53,6 +55,8 @@ void SaveConfig() {
         << "smoothing=" << Cfg().smoothing << "\n"
         << "fov=" << Cfg().fov << "\n"
         << "fps=" << Cfg().fps << "\n"
-        << "height=" << Cfg().height << "\n";
+        << "height=" << Cfg().height << "\n"
+        << "micMuted=" << (Cfg().micMuted ? 1 : 0) << "\n"
+        << "micVolume=" << Cfg().micVolume << "\n";
     for (auto& id : Cfg().skipLevels) out << "skip=" << id << "\n";
 }
