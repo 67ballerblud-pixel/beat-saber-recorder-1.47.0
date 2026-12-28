@@ -1,0 +1,26 @@
+name: Build POV Recorder
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: seanmiddleditch/gha-setup-ninja@v5
+      - uses: Fernthedev/qpm-action@v2
+        with:
+          restore: true
+          cache: true
+          resolve_ndk: true
+      - name: Build and package
+        run: |
+          cmake -G Ninja -DCMAKE_BUILD_TYPE=Release -S . -B build
+          cmake --build build
+          qpm2 qmod zip --skip_build --offline povrec.qmod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: povrec-qmod1.47.0
+          path: povrec.qmod
+          if-no-files-found: error
