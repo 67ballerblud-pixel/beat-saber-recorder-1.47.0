@@ -1,0 +1,19 @@
+{
+  "_QPVersion": "1.1.0",
+  "modloader": "Scotland2",
+  "name": "POV Recorder",
+  "id": "${mod_id}",
+  "author": "Dillyy",
+  "version": "${version}",
+  "packageId": "com.beatgames.beatsaber",
+  "packageVersion": "1.47.0_38915",
+  "description": "Records gameplay from a custom camera (adjustable FOV) to a video file.",
+  "dependencies": [],
+  "modFiles": [],
+  "lateModFiles": [
+    "libpovrec.so"
+  ],
+  "libraryFiles": [],
+  "fileCopies": [],
+  "copyExtensions": []
+}
